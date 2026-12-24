@@ -1,0 +1,309 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python3 src/data_preprocessing.py
+    deps:
+    - path: data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+      hash: md5
+      md5: 0f9de68e012bd3aed5fa7cdc9fc421af
+      size: 977501
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 7a69fec0b57e369e19f081c5571ceae1
+      size: 221
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: f06e8589c5c411f9912406ce85b1c46f
+      size: 265311
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: a33520fbc5e119767bbe8f2047b405fa
+      size: 617796
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: b06d32303f5a8e4636722af4742c964e
+      size: 6897
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f0ef46362e805e6849b3085eedfd1e91
+      size: 16080
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: f42940d143492292b11f62b8c114ed05
+      size: 6716
+  train_decision_tree:
+    cmd: python3 src/train_model.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: a33520fbc5e119767bbe8f2047b405fa
+      size: 617796
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f0ef46362e805e6849b3085eedfd1e91
+      size: 16080
+    - path: src/train_model.py
+      hash: md5
+      md5: 91bdffedf7a3219e4f9198cdecc568d9
+      size: 10237
+    params:
+      params.yaml:
+        cv:
+          folds: 5
+          scoring: f1
+          n_jobs: 1
+          parameter_grid:
+            max_depth:
+            - 3
+            - 4
+            - 5
+            - 6
+            - 8
+            min_samples_split:
+            - 5
+            - 10
+            - 20
+            min_samples_leaf:
+            - 1
+            - 5
+            - 10
+        model:
+          algorithm: DecisionTreeClassifier
+          max_depth: 4
+          random_state: 42
+          min_samples_split: 5
+          min_samples_leaf: 1
+          class_weight: balanced
+        split:
+          test_size: 0.3
+          random_state: 42
+          stratify: y
+    outs:
+    - path: models/churn_model.pkl
+      hash: md5
+      md5: 18f4081f70e83dce39a8275ce5e7eaa0
+      size: 7017
+    - path: reports/grid_search_progress.png
+      hash: md5
+      md5: 1df6f7e517644c1daa44115e98864bb9
+      size: 228116
+    - path: reports/mlflow_run_id.txt
+      hash: md5
+      md5: ee749f9f115605ef5540339f665410dc
+      size: 32
+    - path: reports/training_progress.csv
+      hash: md5
+      md5: b9753aaea2797cf5a0d055060e92e1d1
+      size: 487
+    - path: reports/training_progress.png
+      hash: md5
+      md5: 4ce8a8deaa927488265e323b7b7403ca
+      size: 119891
+  evaluate_decision_tree:
+    cmd: python3 src/evaluate.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: f06e8589c5c411f9912406ce85b1c46f
+      size: 265311
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: b06d32303f5a8e4636722af4742c964e
+      size: 6897
+    - path: models/churn_model.pkl
+      hash: md5
+      md5: 18f4081f70e83dce39a8275ce5e7eaa0
+      size: 7017
+    - path: reports/mlflow_run_id.txt
+      hash: md5
+      md5: ee749f9f115605ef5540339f665410dc
+      size: 32
+    - path: reports/training_progress.csv
+      hash: md5
+      md5: b9753aaea2797cf5a0d055060e92e1d1
+      size: 487
+    - path: src/evaluate.py
+      hash: md5
+      md5: 2d0d7da5c89279ec36a3207f1c096329
+      size: 7727
+    outs:
+    - path: reports/decision_tree.png
+      hash: md5
+      md5: ec200716fb745b2619d345ecf33a9f1b
+      size: 1101481
+    - path: reports/feature_importance.png
+      hash: md5
+      md5: 028df6a419856c69dc9aa04f6c83ab23
+      size: 184842
+    - path: reports/metrics.json
+      hash: md5
+      md5: b3c3a7fae5cc53002237ae224b664780
+      size: 89
+    - path: reports/permutation_importance.png
+      hash: md5
+      md5: 30003585d2ca75e6d81519b97c30e8d5
+      size: 186477
+    - path: reports/training_validation_test.png
+      hash: md5
+      md5: 301206d40ee114062c519571a9486bd6
+      size: 114873
+  train_random_forest:
+    cmd: MODEL_VARIANT=random_forest python3 src/train_model.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: a33520fbc5e119767bbe8f2047b405fa
+      size: 617796
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f0ef46362e805e6849b3085eedfd1e91
+      size: 16080
+    - path: src/train_model.py
+      hash: md5
+      md5: 91bdffedf7a3219e4f9198cdecc568d9
+      size: 10237
+    params:
+      params.yaml:
+        random_forest:
+          algorithm: RandomForestClassifier
+          n_estimators: 100
+          max_depth: 10
+          random_state: 42
+          min_samples_split: 5
+          min_samples_leaf: 1
+          max_features: sqrt
+          class_weight: balanced
+          n_jobs: 1
+          search_n_jobs: 1
+          folds: 5
+          scoring: f1
+          parameter_grid:
+            n_estimators:
+            - 50
+            - 100
+            max_depth:
+            - 6
+            - 10
+            min_samples_split:
+            - 5
+            - 10
+            min_samples_leaf:
+            - 1
+            - 5
+            max_features:
+            - sqrt
+            - log2
+        split:
+          test_size: 0.3
+          random_state: 42
+          stratify: y
+    outs:
+    - path: models/random_forest_model.pkl
+      hash: md5
+      md5: 5e86d359c7e4881869d9bcaf9d1d5d51
+      size: 1966361
+    - path: reports/random_forest/grid_search_progress.png
+      hash: md5
+      md5: 135189372cc3cc35afa79cec2e6851b8
+      size: 210642
+    - path: reports/random_forest/mlflow_run_id.txt
+      hash: md5
+      md5: 01c2fb7123cfcd5b10e6ffc96a52e8d2
+      size: 32
+    - path: reports/random_forest/n_estimators_cv_progress.png
+      hash: md5
+      md5: 558d81ecd8f140a84df3fff9866f895b
+      size: 92379
+    - path: reports/random_forest/training_progress.csv
+      hash: md5
+      md5: 67ef28add47d17732c119b6b5753a4c0
+      size: 486
+    - path: reports/random_forest/training_progress.png
+      hash: md5
+      md5: 42044655e617d3f4f2328c7c9528ec0d
+      size: 124574
+  evaluate_random_forest:
+    cmd: MODEL_VARIANT=random_forest python3 src/evaluate.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: f06e8589c5c411f9912406ce85b1c46f
+      size: 265311
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: b06d32303f5a8e4636722af4742c964e
+      size: 6897
+    - path: models/random_forest_model.pkl
+      hash: md5
+      md5: 5e86d359c7e4881869d9bcaf9d1d5d51
+      size: 1966361
+    - path: reports/random_forest/mlflow_run_id.txt
+      hash: md5
+      md5: 01c2fb7123cfcd5b10e6ffc96a52e8d2
+      size: 32
+    - path: reports/random_forest/training_progress.csv
+      hash: md5
+      md5: 67ef28add47d17732c119b6b5753a4c0
+      size: 486
+    - path: src/evaluate.py
+      hash: md5
+      md5: 2d0d7da5c89279ec36a3207f1c096329
+      size: 7727
+    outs:
+    - path: reports/random_forest/feature_importance.png
+      hash: md5
+      md5: e0c964310715f09262b7c9f1e66009cb
+      size: 196061
+    - path: reports/random_forest/metrics.json
+      hash: md5
+      md5: bde514dca5af2545cd2e51381c837ea1
+      size: 89
+    - path: reports/random_forest/permutation_importance.png
+      hash: md5
+      md5: c86f5eec7f0b20a663e4534ff5783c64
+      size: 191439
+    - path: reports/random_forest/random_forest_tree.png
+      hash: md5
+      md5: f2ea550c9b44042e22ef831330f0b0d7
+      size: 1672633
+    - path: reports/random_forest/training_validation_test.png
+      hash: md5
+      md5: 2bf4547f7965591f7f716039def96097
+      size: 116646
+  compare_models:
+    cmd: python3 src/compare_models.py
+    deps:
+    - path: models/churn_model.pkl
+      hash: md5
+      md5: 18f4081f70e83dce39a8275ce5e7eaa0
+      size: 7017
+    - path: models/random_forest_model.pkl
+      hash: md5
+      md5: 5e86d359c7e4881869d9bcaf9d1d5d51
+      size: 1966361
+    - path: reports/metrics.json
+      hash: md5
+      md5: b3c3a7fae5cc53002237ae224b664780
+      size: 89
+    - path: reports/random_forest/metrics.json
+      hash: md5
+      md5: bde514dca5af2545cd2e51381c837ea1
+      size: 89
+    - path: src/churn_prediction/models/comparison.py
+      hash: md5
+      md5: e20813d934bec24776d4027c46574af1
+      size: 2330
+    - path: src/compare_models.py
+      hash: md5
+      md5: f4b44044d4341310bcf0ad765ab2c837
+      size: 289
+    outs:
+    - path: models/champion.json
+      hash: md5
+      md5: cd1aaed22ca189c520f3816ea5c19c2c
+      size: 144
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 7ccec31d45cbd5269e437f40b00663f4
+      size: 117

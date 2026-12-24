@@ -1,0 +1,11 @@
+site_name: Churn_Predict
+site_description: Customer churn prediction project with multiple model variants
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Data and preprocessing: data-preprocessing.md
+  - Model training: model-training.md
+  - Evaluation and comparison: evaluation.md
+  - API deployment: deployment.md
+  - MLOps workflow: mlops.md

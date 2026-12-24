@@ -1,0 +1,56 @@
+# DVC Pipeline Parameters
+# These parameters are tracked by DVC and can be used to reproduce experiments
+
+
+preprocess:
+  test_size: 0.3
+  random_state: 42
+
+split: 
+  test_size: 0.3 
+  random_state: 42
+  stratify: y
+
+model:
+  algorithm: DecisionTreeClassifier
+  max_depth: 4
+  random_state: 42
+  min_samples_split: 5
+  min_samples_leaf: 1
+  class_weight: "balanced"
+
+random_forest:
+  algorithm: RandomForestClassifier
+  n_estimators: 100
+  max_depth: 10
+  random_state: 42
+  min_samples_split: 5
+  min_samples_leaf: 1
+  max_features: "sqrt"
+  class_weight: "balanced"
+  n_jobs: 1
+  search_n_jobs: 1
+  folds: 5
+  scoring: f1
+  parameter_grid:
+    n_estimators: [50, 100]
+    max_depth: [6, 10]
+    min_samples_split: [5, 10]
+    min_samples_leaf: [1, 5]
+    max_features: ["sqrt", "log2"]
+
+cv:
+  folds: 5
+  scoring: f1
+  n_jobs: 1
+  parameter_grid:
+    max_depth: [3, 4, 5, 6, 8]
+    min_samples_split: [5, 10, 20]
+    min_samples_leaf: [1, 5, 10]
+
+evaluate:
+  metrics:
+    -accuracy
+    -precision
+    -recall
+    -f1

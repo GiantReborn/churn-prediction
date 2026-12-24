@@ -1,0 +1,99 @@
+stages:
+
+  preprocess:
+    cmd: python3 src/data_preprocessing.py
+    deps:
+      - src/data_preprocessing.py
+      - data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+    outs:
+      - models/preprocessor.pkl
+      - data/processed/X_test.csv
+      - data/processed/X_train.csv
+      - data/processed/y_test.csv
+      - data/processed/y_train.csv
+
+  train_decision_tree:
+    cmd: python3 src/train_model.py
+    deps:
+      - src/train_model.py
+      - data/processed/X_train.csv
+      - data/processed/y_train.csv
+      
+    params:
+      - model
+      - split
+      - cv
+    outs:
+      - models/churn_model.pkl
+      - reports/mlflow_run_id.txt
+      - reports/training_progress.png
+      - reports/training_progress.csv
+      - reports/grid_search_progress.png
+
+  evaluate_decision_tree:
+    cmd: python3 src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - data/processed/X_test.csv
+      - data/processed/y_test.csv
+      - models/churn_model.pkl
+      - reports/mlflow_run_id.txt
+      - reports/training_progress.csv
+      
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    
+    outs:
+      - reports/decision_tree.png
+      - reports/feature_importance.png
+      - reports/permutation_importance.png
+      - reports/training_validation_test.png
+
+  train_random_forest:
+    cmd: MODEL_VARIANT=random_forest python3 src/train_model.py
+    deps:
+      - src/train_model.py
+      - data/processed/X_train.csv
+      - data/processed/y_train.csv
+    params:
+      - random_forest
+      - split
+    outs:
+      - models/random_forest_model.pkl
+      - reports/random_forest/mlflow_run_id.txt
+      - reports/random_forest/training_progress.png
+      - reports/random_forest/training_progress.csv
+      - reports/random_forest/grid_search_progress.png
+      - reports/random_forest/n_estimators_cv_progress.png
+
+  evaluate_random_forest:
+    cmd: MODEL_VARIANT=random_forest python3 src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - data/processed/X_test.csv
+      - data/processed/y_test.csv
+      - models/random_forest_model.pkl
+      - reports/random_forest/mlflow_run_id.txt
+      - reports/random_forest/training_progress.csv
+    metrics:
+      - reports/random_forest/metrics.json:
+          cache: false
+    outs:
+      - reports/random_forest/random_forest_tree.png
+      - reports/random_forest/feature_importance.png
+      - reports/random_forest/permutation_importance.png
+      - reports/random_forest/training_validation_test.png
+
+  compare_models:
+    cmd: python3 src/compare_models.py
+    deps:
+      - src/compare_models.py
+      - src/churn_prediction/models/comparison.py
+      - reports/metrics.json
+      - reports/random_forest/metrics.json
+      - models/churn_model.pkl
+      - models/random_forest_model.pkl
+    outs:
+      - models/champion.json
+      - reports/model_comparison.csv
